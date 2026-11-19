@@ -1,5 +1,7 @@
 # Pulse CRM
 
+[![Tests](https://github.com/kfairy9999/pulse-crm/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kfairy9999/pulse-crm/actions/workflows/test.yml)
+
 Pulse CRM is an independent, single-owner workspace for contacts, a sales pipeline, follow-ups, and appointments. It exists so one person can keep that work in one private place without a paid multi-user CRM subscription and without connecting email, calendars, or other accounts.
 
 **Live demo:** [pulse-crm.kfairley9999.workers.dev/demo](https://pulse-crm.kfairley9999.workers.dev/demo). No sign-in. The demo runs the same request handlers as the real Worker (`src/crm.js`) against an in-memory SQLite database in your browser (sql.js, asm.js build), seeded with fictional people and deals whose dates move with today. You can add, edit, drag, and complete things; nothing is sent to the server, and a reload starts over. A banner on every page says it is a demo.
