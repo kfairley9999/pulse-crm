@@ -14,6 +14,7 @@ export default defineConfig({
           PULSE_RUNTIME: "production",
           TEST_CLIENT_IP: "127.0.0.1",
           SETUP_TOKEN: "LOCAL_TEST_SETUP_ONLY_32_BYTES_LONG_GENERATED",
+          LEADFLOW_AUTH_TOKEN: "LOCAL_TEST_DESK_TOKEN_ONLY_0123456789",
           TEST_MIGRATIONS: await readD1Migrations(
             path.join(here, "migrations"),
           ),

@@ -328,7 +328,7 @@ describe("D1 CRM CRUD and pipeline ordering", () => {
     expect(created.status).toBe(201);
     const board = await api("/opportunities", { method: "GET" });
     expect(board.status).toBe(200);
-    for (const stage of ["New Lead", "Contacted", "Booked", "Proposal", "Won", "Lost"])
+    for (const stage of ["New Lead", "Contacted", "Qualified", "Proposal", "Won", "Lost"])
       expect(Array.isArray(board.body.stages[stage])).toBe(true);
     expect(board.body.stages["New Lead"][0]).toMatchObject({
       title: "CRM verification — temporary deal",
@@ -398,11 +398,11 @@ describe("D1 CRM CRUD and pipeline ordering", () => {
     expect(before.Proposal.map((r) => r.id)).toEqual([third.id, last.id]);
     const crossToBeginning = await api(`/opportunities/${third.id}`, {
       method: "PATCH",
-      body: { ...cross.body.opportunity, stage: "Booked", position: 0 },
+      body: { ...cross.body.opportunity, stage: "Qualified", position: 0 },
     });
     expect(crossToBeginning.status).toBe(200);
     const after = await list();
-    expect(after.Booked.map((r) => r.id)).toEqual([third.id]);
+    expect(after.Qualified.map((r) => r.id)).toEqual([third.id]);
     expect(after.Proposal.map((r) => r.id)).toEqual([last.id]);
     const reference = await env.DB.prepare(
       "SELECT id,created_at FROM opportunities WHERE id=?",
@@ -413,7 +413,7 @@ describe("D1 CRM CRUD and pipeline ordering", () => {
     expect(
       (await api(`/opportunities/${third.id}`, { method: "DELETE" })).status,
     ).toBe(200);
-    for (const stage of ["New Lead", "Proposal", "Booked"])
+    for (const stage of ["New Lead", "Proposal", "Qualified"])
       expect((await list())[stage].map((x) => x.position)).toEqual(
         (await list())[stage].map((_, i) => i),
       );
@@ -644,7 +644,7 @@ describe("Workers deployment and security contracts", () => {
     const api = await form(),
       contact = await addContact(api),
       deal = await addDeal(api, contact);
-    for (const stage of ["Proposal", "Booked", "Won", "New Lead"]) {
+    for (const stage of ["Proposal", "Qualified", "Won", "New Lead"]) {
       const moved = await api(`/opportunities/${deal.id}`, {
         method: "PATCH",
         body: { stage },

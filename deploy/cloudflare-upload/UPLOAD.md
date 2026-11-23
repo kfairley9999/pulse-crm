@@ -8,7 +8,7 @@ The package is one Worker module. `worker.js` already contains the sign-in shell
 
 1. Confirm the connector `accountId` is `f0d8472cc77b71cb083b6b9824e909c3`. If it is not, stop.
 2. `GET /accounts/f0d8472cc77b71cb083b6b9824e909c3/workers/scripts/pulse-crm/settings`.
-3. Stop if the D1 binding is not `7b391a6a-415e-4ad9-ae5d-eeaff7b3ded3`, or if `APP_ORIGIN`, `SESSION_TTL_DAYS`, or `AUTH_PEPPER_ID` differ from `metadata.json`. Do not create another Worker or D1 database.
+3. Stop if the D1 binding is not `b92da425-c115-49c9-905c-c6ff09744614`, or if `APP_ORIGIN`, `SESSION_TTL_DAYS`, or `AUTH_PEPPER_ID` differ from `metadata.json`. Do not create another Worker or D1 database.
 4. `GET /accounts/f0d8472cc77b71cb083b6b9824e909c3/workers/scripts/pulse-crm/secrets` and remember the names. This package does not contain secret values. `keep_bindings` preserves `secret_text` and `secret_key` bindings already stored on the script.
 5. Confirm `GET /accounts/f0d8472cc77b71cb083b6b9824e909c3/workers/scripts/pulse-crm/subdomain` is `enabled: true` and `previews_enabled: false`. Do not change that setting in this upload.
 
@@ -46,4 +46,4 @@ Do not set `contentType` on the connector request. Do not add an `Authorization`
 
 Read the settings and secret names again. The D1 id and plain-text vars must be unchanged, and every secret name from step 4 must still be present. This upload does not create `AUTH_PEPPER` or `SETUP_TOKEN`. Until the provider stores `AUTH_PEPPER`, the Worker correctly returns 503 and does not serve the application. The user generates those secrets outside this package; do not invent them.
 
-SHA-256: worker.js `4f6aa4f438d9ff266ff56bc9932c7df397e075225727972a45f516d29564d659`, metadata.json `c9df1ef8f987c0ed071cbf96487c43ddde3aa0235204ed771e92d3e8b686f497`. Uncompressed worker `2018185` bytes (gzip `721959`). The Free Worker size limit is 64 MiB uncompressed.
+SHA-256: worker.js `8a0e351c90cb3ef16ddb0ce78d7a90cac125a690643d512f5dd483b8410feec0`, metadata.json `abbb8b9883183b1f4a9e3efc8ef65b8bbd36bdb4c8552e9db3e2092cca95be85`. Uncompressed worker `2859450` bytes (gzip `898952`). The Free Worker size limit is 64 MiB uncompressed.

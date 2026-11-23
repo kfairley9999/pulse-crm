@@ -1,6 +1,15 @@
-export const PIPELINE_STAGES = ['New Lead', 'Contacted', 'Booked', 'Proposal', 'Won', 'Lost'];
+export const PIPELINE_STAGES = ['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost'];
+// Provefirst Desk (migration 0002) renamed Pulse's "Booked" stage to "Qualified" so the owner
+// app and the AI desk (LeadFlow MCP keys: new, contacted, qualified, proposal, won, lost) share
+// one pipeline. Older clients, saved exports and rules may still send "Booked".
+export const STAGE_ALIASES = { Booked: 'Qualified' };
+export function normalizeStage(value) {
+  return typeof value === 'string' && Object.hasOwn(STAGE_ALIASES, value) ? STAGE_ALIASES[value] : value;
+}
+export const LEAD_SOURCES = ['referral', 'website', 'phone', 'walk_in', 'other'];
+export const LEAD_URGENCIES = ['low', 'normal', 'high'];
 export const OPEN_STAGES = PIPELINE_STAGES.filter((stage) => !['Won', 'Lost'].includes(stage));
-export const STAGE_WEIGHTS = { 'New Lead': 0.1, Contacted: 0.2, Booked: 0.4, Proposal: 0.6, Won: 1, Lost: 0 };
+export const STAGE_WEIGHTS = { 'New Lead': 0.1, Contacted: 0.2, Qualified: 0.4, Proposal: 0.6, Won: 1, Lost: 0 };
 export const TASK_PRIORITIES = ['Low', 'Medium', 'High'];
 export const TASK_STATUSES = ['Open', 'Completed'];
 

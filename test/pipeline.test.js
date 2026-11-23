@@ -21,7 +21,7 @@ test('opportunities support CRUD, monetary totals, and all six curated stages', 
   assert.equal(updated.expected_close_date, null);
   assert.equal(updated.stage, 'Proposal');
   const board = (await request('/opportunities', { expectedStatus: 200 })).payload;
-  assert.deepEqual(Object.keys(board.stages), ['New Lead', 'Contacted', 'Booked', 'Proposal', 'Won', 'Lost']);
+  assert.deepEqual(Object.keys(board.stages), ['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost']);
   assert.equal(board.stages['New Lead'].length, 1);
   assert.equal(board.stages.Proposal.length, 1);
   assert.equal(board.stages.Proposal[0].value, 3250.1);

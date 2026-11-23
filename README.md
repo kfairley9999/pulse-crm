@@ -8,13 +8,31 @@ Pulse CRM is an independent, single-owner workspace for contacts, a sales pipeli
 
 The real workspace at [pulse-crm.kfairley9999.workers.dev](https://pulse-crm.kfairley9999.workers.dev) still requires the owner's sign-in. `/demo` never reads the session or the D1 database, and the CRM APIs still return 401 without a session; a Workers test checks both.
 
-The application code in this tree is covered by 58 Node tests and 41 Workers tests (99 total). Three of the Node tests run the demo database through the real CRM handlers, including a duplicate-email write that must fail with 409. Search tests cover keyword fallback, hybrid filters, indexing, the external API, and rate limits. GitHub Actions runs `npm test` on pushes and pull requests. That job builds the client and runs the same suites. It has no secrets and it does not deploy.
+The application code in this tree is covered by 61 Node tests and 46 Workers tests (107 total), including the Provefirst Desk migration and the MCP ↔ owner-app end-to-end checks described below. Three of the Node tests run the demo database through the real CRM handlers, including a duplicate-email write that must fail with 409. Search tests cover keyword fallback, hybrid filters, indexing, the external API, and rate limits. GitHub Actions runs `npm test` on pushes and pull requests. That job builds the client and runs the same suites. It has no secrets and it does not deploy.
 
-Search in this source tree is not in the upload package recorded below. The live site keeps serving that package until a new one is built and uploaded.
-
-`deploy/cloudflare-upload/worker.js` is the live script: 2,018,185 bytes, gzip 721,959, SHA-256 `4f6aa4f438d9ff266ff56bc9932c7df397e075225727972a45f516d29564d659`. It is bigger than before because the lazily loaded demo chunk includes SQLite compiled to JavaScript; the signed-in app does not download it. It was uploaded November 10, 2026, through the Cloudflare API with `keep_bindings` for secrets, so `AUTH_PEPPER`, the D1 binding, the plain-text settings, and the stored records were left unchanged. After the upload, `GET /api/health` returned 200 and anonymous CRM APIs returned 401. No Free-plan CPU or large-board measurement is claimed.
+`deploy/cloudflare-upload/worker.js` is the live script: 2,859,450 bytes, gzip 898,952, SHA-256 `8a0e351c90cb3ef16ddb0ce78d7a90cac125a690643d512f5dd483b8410feec0` (Worker version `810b4513`). It is bigger than before because it now carries search and the LeadFlow MCP server (the AI desk). It was uploaded November 22, 2026 at 9:10 PM PT through the Cloudflare API with `keep_bindings`, so `AUTH_PEPPER`, the search secrets and the plain-text settings were kept; it added the `nodejs_compat` flag and a new `LEADFLOW_AUTH_TOKEN` secret, and it moved the `DB` binding to the new D1 database `provefirst-desk` (details below). After the upload, `GET /api/health` returned 200, anonymous CRM APIs returned 401, `/mcp` refused a request without the token and answered read-only tool calls with it. No Free-plan CPU or large-board measurement is claimed.
 
 ![The live demo on a desktop: Overview with the demo banner, open pipeline, and priority tasks. Fictional sample data.](docs/screenshots/demo-overview-desktop.png)
+
+## Provefirst Desk: the AI desk on the same database
+
+Since November 22, 2026 this Worker also serves the 11 [LeadFlow MCP](https://github.com/kfairy9999/leadflow-mcp) tools at `/mcp` (Streamable HTTP, `Authorization: Bearer <LEADFLOW_AUTH_TOKEN>`). An AI agent and the owner app now read and write the **same** D1 rows: a lead the agent creates shows up on the Pipeline, Tasks and Overview pages, and a deal the owner adds is what the agent finds with `search_leads`/`get_lead`. The working name for the combined product is Provefirst Desk.
+
+- **Code.** `src/leadflow/` is LeadFlow's domain, repository and MCP server vendored from `kfairy9999/leadflow-mcp` at `86ec67d` (MIT, same author). `src/leadflow/desk.ts` adds the bearer check and runs the owner's stage rules and the optional search index after MCP writes. The desk never seeds sample data.
+- **Schema.** `migrations/0002_provefirst_desk.sql` (schema version 4). Pulse's tables stay the source of truth. A lead is an `opportunities` row plus its `contacts` row (same id); a follow-up is a `tasks` row with the new `opportunity_id`; `interactions` and `idempotency_keys` are new tables. LeadFlow's SQL targets two views, `leads` and `follow_ups`, whose `INSTEAD OF` triggers write Pulse rows, append moved cards to the end of their column, bump `board_state.revision` (so Pulse's compare-and-swap sees agent changes) and log an “AI desk …” activity. New columns: `opportunities.source`, `opportunities.urgency`, `contacts.city`, `tasks.opportunity_id`, `tasks.due_at`, `tasks.cancelled_at`.
+- **Stage mapping.** Pulse's third stage was renamed **Booked → Qualified**. Migration 0002 rewrites stored deals and saved stage rules; the API still accepts `Booked` as an alias. Pulse ↔ MCP: New Lead ↔ `new`, Contacted ↔ `contacted`, Qualified ↔ `qualified`, Proposal ↔ `proposal`, Won ↔ `won`, Lost ↔ `lost`. The 40% planning weight is unchanged.
+- **Deployment.** The live `pulse-crm` Worker is bound to the new D1 database `provefirst-desk` (`b92da425-…`). It was loaded from a fresh export of the old `pulse-crm` database and then migrated; row counts matched before cutover. The old database (`7b391a6a-…`) is untouched and kept for rollback, as is the previous Worker version (`928ae895`). A staging copy runs at `provefirst-desk-staging.kfairley9999.workers.dev` on its own D1 with test-only secrets and fictional records. The separate `leadflow-mcp` Worker is unchanged and still serves its fictional demo database.
+
+Known gaps, stated plainly:
+
+- A follow-up the agent cancels shows as Completed in Pulse (Pulse has no Cancelled status); the agent still sees `cancelled`.
+- A Pulse-only task becomes an agent follow-up only when it is linked to a deal (stage-rule tasks are linked automatically). A date typed in Pulse is read by the agent as 9:00 AM PST that day.
+- Editing only a contact in Pulse does not change the lead's `updatedAt`, so it does not trip the agent's stale-write check.
+- Deleting a deal in Pulse now also deletes its linked follow-up tasks and interactions.
+- The MCP token is one shared bearer secret. There is no per-agent identity, audit by agent, or rate limit on `/mcp` yet.
+- Not yet tried with a real phone/SMS/email intake channel. Nothing here sends messages.
+
+`scripts/desk-live-check.mjs` runs the end-to-end check against a deployed Worker. With `--read-only` it only lists tools and reads the summary; without it, it creates tagged test records and should only be pointed at staging.
 
 ## Screenshots
 
@@ -133,7 +151,7 @@ curl -sS https://pulse-crm.kfairley9999.workers.dev/api/v1/search \
 
 That host serves search only after a worker that includes this code is uploaded and the secrets are set. Until then the route is not on the live package.
 
-Body fields: `q` (required, at most 300 characters), `type`, `contactId`, `dealId`, `stage`, `from`, `to`, `limit` (1–20, default 12). `from` and `to` are `YYYY-MM-DD` or an ISO timestamp. A date-only value covers that UTC day. `stage` is one of New Lead, Contacted, Booked, Proposal, Won, Lost.
+Body fields: `q` (required, at most 300 characters), `type`, `contactId`, `dealId`, `stage`, `from`, `to`, `limit` (1–20, default 12). `from` and `to` are `YYYY-MM-DD` or an ISO timestamp. A date-only value covers that UTC day. `stage` is one of New Lead, Contacted, Qualified, Proposal, Won, Lost.
 
 A `contactId` filter is sent to both Qdrant prefetches and applied again to the points Qdrant returns. A point for a different contact is dropped. `dealId` matches only that deal. Notes do not have a deal id, so a deal filter does not return them. `type` and `stage` work the same way.
 
@@ -175,7 +193,7 @@ Signed-in search is `GET /api/search` with the same fields. `GET /api/search/sta
 ## What it does
 
 - **Contacts.** Create, edit, search, and delete people. Tags, company, job title, and append-only notes. A blank Tags field means no tags. Saved views are stored filter chips. Company names are grouped on Reports. Each contact has a History tab of linked activity.
-- **Pipeline.** Six stages: New Lead, Contacted, Booked, Proposal, Won, Lost. Values are USD, stored as integer cents. Cards can be dragged or moved from a stage menu, with explicit ordering. Open value and a weighted forecast are computed from the stored stages. The weights are a planning estimate, not revenue recognition.
+- **Pipeline.** Six stages: New Lead, Contacted, Qualified, Proposal, Won, Lost. Values are USD, stored as integer cents. Cards can be dragged or moved from a stage menu, with explicit ordering. Open value and a weighted forecast are computed from the stored stages. The weights are a planning estimate, not revenue recognition.
 - **Tasks.** Priorities, due dates, completion, and reopen. A task can repeat daily, weekly, or monthly. Completing it creates the next local task once. Choosing **Does not repeat** and saving removes that task’s repeat plan. The list and the edit form both show the saved choice.
 - **Stage follow-up rules.** On Reports, a saved rule can add one local task when a deal enters a stage. The idempotency key is `ruleId:opportunityId` in `app_metadata.sales_workspace.spawned`, so entering the stage again does not add a second task. Pause sets `enabled` to false. Delete removes the rule. With no active rule, moving a deal does not create a task. Rules do not send email or call any other service. “Due in days” is counted from the Los Angeles calendar day.
 - **Schedule.** Appointments have a duration, location, and notes. The browser converts the wall-clock time to an absolute instant before it is stored. Nothing is invited, synced, or dialed.
@@ -226,7 +244,7 @@ Node 22.13 or newer is only for building and testing. The deployed runtime is Fe
 
 `src/worker.js` checks origin, authentication, and static files. `src/static-assets.js` serves an allowlisted set of hashed files, either from the `ASSETS` binding during local Wrangler or from the map embedded in `deploy/cloudflare-upload/worker.js` when that binding is absent. `src/crm.js` is the CRM API. `src/d1.js` prepares queries. `src/pipeline.js` orders cards. `src/auth/` handles the credential, session, CSRF, and throttles. `src/sales.js` holds backup, CSV, reports, saved views, follow-up rules, and task repeat plans. Those plans live in the existing `app_metadata` row `sales_workspace`. They do not add a schema migration.
 
-The D1 schema is one migration, `migrations/0001_initial.sql`. Tables: `contacts` (tags as JSON text), `contact_notes` (append-only, cascade on contact delete), `opportunities` (stage check, value in integer cents, `ON DELETE RESTRICT` so a contact with a deal cannot be deleted), `tasks` (`ON DELETE SET NULL`, completed status must match `completed_at`), `appointments`, `activities`, `board_state` (one row, monotonic revision), `users`, `sessions` (token and CSRF stored as hashes), `login_attempts`, and `app_metadata`. Indexes cover due date, stage position, session expiry, and activity time. Request handlers do not run DDL.
+The D1 schema is `migrations/0001_initial.sql` plus `migrations/0002_provefirst_desk.sql` (the AI-desk views and triggers above). Tables: `contacts` (tags as JSON text), `contact_notes` (append-only, cascade on contact delete), `opportunities` (stage check, value in integer cents, `ON DELETE RESTRICT` so a contact with a deal cannot be deleted), `tasks` (`ON DELETE SET NULL`, completed status must match `completed_at`), `appointments`, `activities`, `board_state` (one row, monotonic revision), `users`, `sessions` (token and CSRF stored as hashes), `login_attempts`, and `app_metadata`. Indexes cover due date, stage position, session expiry, and activity time. Request handlers do not run DDL.
 
 ## Local automation
 
@@ -278,7 +296,7 @@ Open `https://127.0.0.1:8787/signin`, accept the local certificate, and create a
 ## Tests
 
 ```bash
-npm test                 # build, 58 Node tests, then 41 workerd/D1 tests
+npm test                 # build, 61 Node tests, then 46 workerd/D1 tests (5 are the MCP ↔ owner-app end-to-end tests in test/workers/desk.spec.js)
 npm run test:legacy      # Node tests only; run npm run build first so the bundle render test can read dist/
 npm run test:worker      # build, then the workerd suite
 npm run test:smoke       # local Wrangler HTTP checks, static-assets mode
@@ -292,7 +310,7 @@ npm audit --audit-level=high
 
 The calendar tests fix the clock: 7:45 PM and 7:47 PM Pacific on Nov 7, 2026 (`2026-11-08T03:45:00.000Z`) give due-in-0-days as Nov 7 and due-in-1-day as Nov 8. They also cover a July late evening, the March 8 spring-forward morning, and both sides of the Nov 1 fall-back. A Workers test checks that a stage rule’s saved due date equals `followUpDueDate`, and that Reports, Tasks, and the dashboard count yesterday as overdue and today as due today on the Los Angeles day. Weekly Nov 8 still asserts Nov 15.
 
-`npm run package:worker` rewrites `deploy/cloudflare-upload/worker.js`. The committed file is the 469,790-byte package above. Deployment steps are in [DEPLOYMENT.md](DEPLOYMENT.md). Uploading it is a separate, explicit action. It is not part of `npm test`.
+`npm run package:worker` rewrites `deploy/cloudflare-upload/worker.js`. The committed file is the 2,859,450-byte package above. `PULSE_DEPLOY_ORIGIN`, `PULSE_DEPLOY_DATABASE_ID` and `PULSE_PACKAGE_PORT` build a staging package without editing the script. Deployment steps are in [DEPLOYMENT.md](DEPLOYMENT.md). Uploading it is a separate, explicit action. It is not part of `npm test`.
 
 ## How it was built
 
@@ -300,4 +318,4 @@ This repository was developed with AI coding assistance in Cursor. Commits list 
 
 ## Source map
 
-`src/client/` React UI · `src/search.js` keyword search, Qdrant, and Gemini embeddings · `test/workers/` workerd coverage · `dist/` generated assets, not committed · `deploy/cloudflare-upload/` the multipart upload package · `wrangler.jsonc` local assets binding · `wrangler.bundle.jsonc` the no-assets package config · `wrangler.test.jsonc` tests only.
+`src/client/` React UI · `src/leadflow/` the AI desk (LeadFlow MCP) · `src/search.js` keyword search, Qdrant, and Gemini embeddings · `test/workers/` workerd coverage · `dist/` generated assets, not committed · `deploy/cloudflare-upload/` the multipart upload package · `wrangler.jsonc` local assets binding · `wrangler.bundle.jsonc` the no-assets package config · `wrangler.test.jsonc` tests only.

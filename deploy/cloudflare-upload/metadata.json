@@ -1,7 +1,9 @@
 {
   "main_module": "worker.js",
   "compatibility_date": "2026-11-06",
-  "compatibility_flags": [],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "usage_model": "standard",
   "logpush": false,
   "keep_bindings": [
@@ -12,7 +14,7 @@
     {
       "type": "d1",
       "name": "DB",
-      "database_id": "7b391a6a-415e-4ad9-ae5d-eeaff7b3ded3"
+      "database_id": "b92da425-c115-49c9-905c-c6ff09744614"
     },
     {
       "type": "plain_text",

@@ -1,4 +1,4 @@
-import { DomainError, PIPELINE_STAGES, optionalText } from "./shared.js";
+import { DomainError, PIPELINE_STAGES, normalizeStage, optionalText } from "./shared.js";
 import { all, one } from "./d1.js";
 import { sourceIp } from "./auth/http.js";
 
@@ -326,7 +326,7 @@ export function parseSearchParams(input = {}) {
   if (!q) throw new DomainError("Enter a search.");
   const type = source.type == null || source.type === "" ? null : String(source.type);
   if (type && !RECORD_TYPES.includes(type)) throw new DomainError("Type must be contact, note, deal, task, or appointment.");
-  const stage = source.stage == null || source.stage === "" ? null : String(source.stage);
+  const stage = source.stage == null || source.stage === "" ? null : normalizeStage(String(source.stage));
   if (stage && !PIPELINE_STAGES.includes(stage)) throw new DomainError("Stage is not one of the pipeline stages.");
   const from = boundDate(source.from, false);
   const to = boundDate(source.to, true);

@@ -42,7 +42,7 @@ test('forms expose real fields, real contact options and honest schedule boundar
   assert.match(opportunity, /Create an opportunity/);
   assert.match(opportunity, /name="contact_id"/);
   assert.match(opportunity, /name="value"/);
-  for (const stage of ['New Lead', 'Contacted', 'Booked', 'Proposal', 'Won', 'Lost']) assert.match(opportunity, new RegExp(`>${stage}</option>`));
+  for (const stage of ['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost']) assert.match(opportunity, new RegExp(`>${stage}</option>`));
   const task = renderToStaticMarkup(<TaskForm contacts={contacts} onClose={() => {}} onSaved={() => {}} />);
   assert.match(task, /name="due_date"/);
   assert.match(task, /name="priority"/);
@@ -65,7 +65,7 @@ test('workflows and notes reader never pretend external integrations are active'
 
 test('the first deal renders on the pipeline and stays visible after a stage change', () => {
   const deal = { id: 'd1', title: 'CRM verification — temporary deal', contact_name: 'CRM verification — temporary', company: 'Verification Co', value: 1, stage: 'New Lead', notes: 'Temporary acceptance-test deal, not a real lead', expected_close_date: null, position: 0 };
-  const stagesFor = (stage) => Object.fromEntries(['New Lead', 'Contacted', 'Booked', 'Proposal', 'Won', 'Lost'].map((name) => [name, name === stage ? [{ ...deal, stage }] : []]));
+  const stagesFor = (stage) => Object.fromEntries(['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost'].map((name) => [name, name === stage ? [{ ...deal, stage }] : []]));
   const props = { openForm() {}, notify() {}, contacts: [] };
   assert.equal(weightedOpenValue(stagesFor('New Lead')), 0.1);
   const first = renderToStaticMarkup(<Pipeline {...props} initialData={{ stages: stagesFor('New Lead'), total: 1 }} />);

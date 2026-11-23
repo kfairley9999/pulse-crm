@@ -5,7 +5,7 @@ import { useResource } from '../hooks.js';
 import { Avatar, Button, ConfirmDialog, EmptyState, ErrorState, IconButton, LoadingState, Pill, Select, Tag } from '../components/UI.jsx';
 import { OPEN_STAGES, PIPELINE_STAGES, STAGE_WEIGHTS } from '../../shared.js';
 
-const stageTone = { 'New Lead': 'blue', Contacted: 'purple', Booked: 'teal', Proposal: 'orange', Won: 'green', Lost: 'gray' };
+const stageTone = { 'New Lead': 'blue', Contacted: 'purple', Qualified: 'teal', Proposal: 'orange', Won: 'green', Lost: 'gray' };
 
 export function stageRows(stages, stage) {
   const rows = stages?.[stage];
@@ -61,7 +61,7 @@ export default function Pipeline({ openForm, notify, revision, contacts, initial
           <button className="add-deal-to-stage" onClick={() => openForm('opportunity', () => reload(true), { stage })}><Plus size={14} />Add opportunity</button>
         </section>;
       })}</div>
-      <div className="pipeline-footnote"><span className="info-dot">i</span><span>Weighted forecast uses stage planning weights (New Lead 10%, Contacted 20%, Booked 40%, Proposal 60%). This is a planning estimate, not a revenue guarantee.</span></div>
+      <div className="pipeline-footnote"><span className="info-dot">i</span><span>Weighted forecast uses stage planning weights (New Lead 10%, Contacted 20%, Qualified 40%, Proposal 60%). This is a planning estimate, not a revenue guarantee.</span></div>
     </>}
     {deleting && <ConfirmDialog title="Delete this opportunity?" description={`“${deleting.title}” and its value will be removed from the pipeline. This cannot be undone.`} busy={busy} onClose={() => setDeleting(null)} onConfirm={async () => { setBusy(true); try { await api(`/opportunities/${deleting.id}`, { method: 'DELETE' }); setDeleting(null); await reload(true); notify('Opportunity deleted.'); } catch (err) { notify(err.message, 'error'); } finally { setBusy(false); } }} />}
   </div>;

@@ -18,7 +18,7 @@ const deal = {
   expected_close_date: null,
   notes: 'Temporary acceptance-test deal, not a real lead',
 };
-const stages = Object.fromEntries(['New Lead', 'Contacted', 'Booked', 'Proposal', 'Won', 'Lost'].map((stage) => [stage, stage === 'New Lead' ? [deal] : []]));
+const stages = Object.fromEntries(['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost'].map((stage) => [stage, stage === 'New Lead' ? [deal] : []]));
 
 function listen(server) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));

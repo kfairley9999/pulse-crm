@@ -3,7 +3,7 @@
   "account_id": "f0d8472cc77b71cb083b6b9824e909c3",
   "script_name": "pulse-crm",
   "existing_origin": "https://pulse-crm.kfairley9999.workers.dev",
-  "existing_d1": "7b391a6a-415e-4ad9-ae5d-eeaff7b3ded3",
+  "existing_d1": "b92da425-c115-49c9-905c-c6ff09744614",
   "note": "Upload only metadata and worker.js. This package does not call the assets upload session and does not contain secrets.",
   "do_not_upload": [
     "UPLOAD.md",
@@ -15,16 +15,16 @@
       "name": "metadata",
       "filename": "metadata.json",
       "content_type": "application/json",
-      "bytes": 1006,
-      "sha256": "c9df1ef8f987c0ed071cbf96487c43ddde3aa0235204ed771e92d3e8b686f497"
+      "bytes": 1029,
+      "sha256": "abbb8b9883183b1f4a9e3efc8ef65b8bbd36bdb4c8552e9db3e2092cca95be85"
     },
     {
       "name": "worker.js",
       "filename": "worker.js",
       "content_type": "application/javascript+module",
-      "bytes": 2018185,
-      "sha256": "4f6aa4f438d9ff266ff56bc9932c7df397e075225727972a45f516d29564d659",
-      "gzip_bytes": 721959
+      "bytes": 2859450,
+      "sha256": "8a0e351c90cb3ef16ddb0ce78d7a90cac125a690643d512f5dd483b8410feec0",
+      "gzip_bytes": 898952
     }
   ]
 }

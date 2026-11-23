@@ -57,7 +57,7 @@ function migrate(db) {
         id TEXT PRIMARY KEY,
         title TEXT NOT NULL,
         contact_id TEXT NOT NULL REFERENCES contacts(id) ON DELETE RESTRICT,
-        stage TEXT NOT NULL CHECK(stage IN ('New Lead','Contacted','Booked','Proposal','Won','Lost')),
+        stage TEXT NOT NULL CHECK(stage IN ('New Lead','Contacted','Qualified','Proposal','Won','Lost')),
         value_cents INTEGER NOT NULL DEFAULT 0 CHECK(value_cents >= 0),
         position INTEGER NOT NULL DEFAULT 0 CHECK(position >= 0),
         expected_close_date TEXT,

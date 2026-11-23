@@ -1,11 +1,14 @@
 // The public demo: the real CRM request handlers (src/crm.js) running against an in-memory
 // SQLite database in this browser tab. Nothing is sent to the server and nothing is saved.
 import initSqlJs from "sql.js/dist/sql-asm.js";
-import schema from "../../../migrations/0001_initial.sql?raw";
+import initialSchema from "../../../migrations/0001_initial.sql?raw";
+import deskSchema from "../../../migrations/0002_provefirst_desk.sql?raw";
 import { handleCrm } from "../../crm.js";
 import { DomainError } from "../../shared.js";
 import { D1Shim } from "./d1Shim.js";
 import { seedStatements } from "./seed.js";
+
+const schema = `${initialSchema}\n${deskSchema}`;
 
 export const DEMO_USER = { id: "demo", email: "demo@pulse.example", name: "Demo visitor" };
 

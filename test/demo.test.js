@@ -10,6 +10,7 @@ async function demoDb() {
   const SQL = await initSqlJs();
   const db = new D1Shim(new SQL.Database());
   await db.exec(readFileSync(new URL("../migrations/0001_initial.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../migrations/0002_provefirst_desk.sql", import.meta.url), "utf8"));
   await db.batch(seedStatements(db));
   return db;
 }

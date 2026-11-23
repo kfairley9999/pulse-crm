@@ -1,6 +1,9 @@
 import {
   DomainError,
   PIPELINE_STAGES,
+  normalizeStage,
+  LEAD_SOURCES,
+  LEAD_URGENCIES,
   STAGE_WEIGHTS,
   TASK_PRIORITIES,
   TASK_STATUSES,
@@ -130,7 +133,7 @@ async function opportunityInput(db, body, previous = null) {
   return {
     title: requiredText(get("title"), "Title", 180),
     contact_id: contactId,
-    stage: choice(get("stage") || "New Lead", PIPELINE_STAGES, "Stage"),
+    stage: choice(normalizeStage(get("stage")) || "New Lead", PIPELINE_STAGES, "Stage"),
     value_cents: moneyToCents(
       has(body, "value")
         ? body.value
@@ -142,6 +145,9 @@ async function opportunityInput(db, body, previous = null) {
     ),
     expected_close_date: dueDate(get("expected_close_date")),
     notes: optionalText(get("notes"), "Notes", 4000),
+    // Shared with the AI desk (LeadFlow MCP); optional for the owner app.
+    source: choice(get("source") || "other", LEAD_SOURCES, "Source"),
+    urgency: choice(get("urgency") || "normal", LEAD_URGENCIES, "Urgency"),
   };
 }
 async function taskInput(db, body, previous = null) {
@@ -640,7 +646,14 @@ export async function handleCrm(request, env, { method, path, body, url, actor }
         db,
         "tasks",
         tid,
-        { ...input, updated_at: now() },
+        {
+          ...input,
+          // An owner edit to the calendar date supersedes the AI desk's exact due time,
+          // and reopening a task clears an AI-desk cancellation.
+          ...(input.due_date !== previous.due_date ? { due_at: null } : {}),
+          ...(input.status === "Open" ? { cancelled_at: null } : {}),
+          updated_at: now(),
+        },
         activity(
           "task",
           input.status === "Completed" && previous.status !== "Completed"

@@ -13,7 +13,7 @@ test('real SQLite file preserves contacts, notes, deals, tasks and appointments 
   const first = await createFixture(t, { db });
   const person = await first.contact({ first_name: 'Durable', email: 'durable@example.test', tags: ['persisted'] });
   await first.request(`/contacts/${person.id}/notes`, { method: 'POST', body: { body: 'Still here after restart' }, expectedStatus: 201 });
-  const deal = (await first.request('/opportunities', { method: 'POST', body: { title: 'Persistent deal', contact_id: person.id, stage: 'Booked', value: 4321 }, expectedStatus: 201 })).payload.opportunity;
+  const deal = (await first.request('/opportunities', { method: 'POST', body: { title: 'Persistent deal', contact_id: person.id, stage: 'Qualified', value: 4321 }, expectedStatus: 201 })).payload.opportunity;
   const task = (await first.request('/tasks', { method: 'POST', body: { title: 'Persistent task', contact_id: person.id, due_date: '2026-11-30' }, expectedStatus: 201 })).payload.task;
   await first.request(`/tasks/${task.id}`, { method: 'PATCH', body: { completed: true }, expectedStatus: 200 });
   const appointment = (await first.request('/appointments', { method: 'POST', body: { title: 'Persistent meeting', contact_id: person.id, starts_at: '2026-12-05T17:00:00Z', duration_minutes: 45 }, expectedStatus: 201 })).payload.appointment;

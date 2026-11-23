@@ -86,12 +86,14 @@ export function updateOpportunityStatements(
   return [
     statement(
       db,
-      "UPDATE opportunities SET title=?,contact_id=?,value_cents=?,expected_close_date=?,notes=?,updated_at=? WHERE id=?",
+      "UPDATE opportunities SET title=?,contact_id=?,value_cents=?,expected_close_date=?,notes=?,source=?,urgency=?,updated_at=? WHERE id=?",
       input.title,
       input.contact_id,
       input.value_cents,
       input.expected_close_date,
       input.notes,
+      input.source ?? previous.source ?? "other",
+      input.urgency ?? previous.urgency ?? "normal",
       timestamp,
       previous.id,
     ),

@@ -4,6 +4,7 @@ import { handleExternalSearch } from "./search.js";
 import { handleAuth } from "./auth/worker.js";
 import { authPepper } from "./auth/password.js";
 import { checkMigrated } from "./d1.js";
+import { handleDeskMcp } from "./leadflow/desk.ts";
 import { bundledAssets } from "./generated/asset-map.js";
 import { fetchAsset, publicAsset } from "./static-assets.js";
 import {
@@ -81,6 +82,12 @@ export default {
           "Configure the managed AUTH_PEPPER secret and AUTH_PEPPER_ID before using this Worker.",
           503,
         );
+      }
+      if (path === "/mcp") {
+        // Provefirst Desk: the AI desk's LeadFlow MCP tools on the same D1 as the owner app.
+        // Bearer-token auth (LEADFLOW_AUTH_TOKEN), no cookies, so no CSRF/session gate.
+        // isApi=false keeps the MCP content type (JSON or text/event-stream) intact.
+        return secureResponse(await handleDeskMcp(request, env, scoped.DB), false, request);
       }
       if (api) {
         if (path === "/api/health")

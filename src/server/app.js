@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  DomainError, PIPELINE_STAGES, STAGE_WEIGHTS, TASK_PRIORITIES, TASK_STATUSES,
+  DomainError, PIPELINE_STAGES, normalizeStage, STAGE_WEIGHTS, TASK_PRIORITIES, TASK_STATUSES,
   requiredText, optionalText, optionalEmail, optionalPhone, cleanTags,
   moneyToCents, isoDateTime, dueDate, choice, booleanValue, positiveInteger,
   ownerCalendarDate, pipelineMonthBuckets,
@@ -182,7 +182,7 @@ export function createApp({ db, staticDir = DIST, auth = { enabled: false } } = 
     return {
       title: requiredText(get('title'), 'Title', 180),
       contact_id: contactId,
-      stage: choice(get('stage') || 'New Lead', PIPELINE_STAGES, 'Stage'),
+      stage: choice(normalizeStage(get('stage')) || 'New Lead', PIPELINE_STAGES, 'Stage'),
       value_cents: moneyToCents(has(body, 'value_cents') ? Number(get('value_cents')) / 100 : get('value')),
       expected_close_date: dueDate(get('expected_close_date')),
       notes: optionalText(get('notes'), 'Notes', 4000),

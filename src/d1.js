@@ -116,7 +116,7 @@ export async function checkMigrated(db) {
       db,
       "SELECT MAX(version) AS version FROM schema_migrations",
     );
-    if (row?.version !== 3) throw new Error();
+    if (row?.version !== 4) throw new Error();
   } catch {
     throw new DomainError(
       "The database is not ready. Apply the included Wrangler D1 migration before using this Worker.",

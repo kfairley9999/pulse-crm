@@ -1,6 +1,7 @@
 import {
   DomainError,
   PIPELINE_STAGES,
+  normalizeStage,
   TASK_PRIORITIES,
   requiredText,
   optionalText,
@@ -148,7 +149,9 @@ function normalizeWorkspace(value) {
   if (!value || typeof value !== "object") return workspace;
   workspace.tasks = value.tasks && typeof value.tasks === "object" ? value.tasks : {};
   workspace.spawned = value.spawned && typeof value.spawned === "object" ? value.spawned : {};
-  workspace.rules = Array.isArray(value.rules) ? value.rules.slice(0, 12) : [];
+  workspace.rules = Array.isArray(value.rules)
+    ? value.rules.slice(0, 12).map((rule) => (rule && typeof rule === "object" ? { ...rule, stage: normalizeStage(rule.stage) } : rule))
+    : [];
   workspace.views = Array.isArray(value.views) ? value.views.slice(0, 20) : [];
   return workspace;
 }
@@ -281,6 +284,8 @@ export async function applyStageRules(db, opportunity) {
       id: taskId,
       title: rule.title,
       contact_id: opportunity.contact_id,
+      // Linked to the deal so the AI desk sees it as that lead's follow-up.
+      opportunity_id: opportunity.id,
       due_date: followUpDueDate(rule.dueInDays),
       priority: rule.priority,
       status: "Open",
@@ -305,7 +310,7 @@ export async function applyStageRules(db, opportunity) {
 function cleanRule(body) {
   return {
     id: id(),
-    stage: choice(body?.stage, PIPELINE_STAGES, "Stage"),
+    stage: choice(normalizeStage(body?.stage), PIPELINE_STAGES, "Stage"),
     title: requiredText(body?.title, "Task title", 180),
     dueInDays: Math.min(90, Math.max(0, Number(body?.dueInDays ?? 1) || 0)),
     priority: choice(body?.priority || "Medium", TASK_PRIORITIES, "Priority"),

@@ -38,7 +38,7 @@ export function seedStatements(db, days = shiftFor()) {
     out.push(db.prepare("INSERT INTO contact_notes(id,contact_id,body,author,created_at) VALUES(?,?,?,?,?)").bind(uuid(), ids[i], body, "Sample note", d(created))));
   [
     ["Brand refresh & lead capture", 0, "Proposal", 1240000, 1, "2026-11-20", "Scope agreed. Proposal needs final approval.", "2026-11-05T16:45:00.000Z"],
-    ["Workshop launch campaign", 2, "Booked", 780000, 1, "2026-11-28", "Discovery call scheduled for next week.", "2026-11-04T18:30:00.000Z"],
+    ["Workshop launch campaign", 2, "Qualified", 780000, 1, "2026-11-28", "Discovery call scheduled for next week.", "2026-11-04T18:30:00.000Z"],
     ["Content engine pilot", 1, "Contacted", 450000, 1, "2026-12-04", "Sent capabilities overview; awaiting reply.", "2026-11-05T20:00:00.000Z"],
     ["Member onboarding flow", 3, "New Lead", 320000, 1, "2026-12-12", "Inbound website enquiry.", "2026-11-03T14:30:00.000Z"],
     ["Wellness client portal", 4, "Proposal", 950000, 0, "2026-11-25", "Two package options presented.", "2026-11-03T19:20:00.000Z"],

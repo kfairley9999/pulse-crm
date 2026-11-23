@@ -19,15 +19,16 @@ const root = process.cwd();
 const dryRunDir = path.join(root, ".wrangler", "bundle-dry-run");
 const packageDir = path.join(root, "deploy", "cloudflare-upload");
 const artifactDir = process.env.PULSE_ARTIFACT_DIR || path.join(root, ".wrangler", "worker-package-artifacts");
-const origin = "https://pulse-crm.kfairley9999.workers.dev";
-const accountId = "f0d8472cc77b71cb083b6b9824e909c3";
-const databaseId = "7b391a6a-415e-4ad9-ae5d-eeaff7b3ded3";
+// Production defaults; a staging package overrides them (e.g. provefirst-desk-staging).
+const origin = process.env.PULSE_DEPLOY_ORIGIN || "https://pulse-crm.kfairley9999.workers.dev";
+const accountId = process.env.PULSE_DEPLOY_ACCOUNT_ID || "f0d8472cc77b71cb083b6b9824e909c3";
+const databaseId = process.env.PULSE_DEPLOY_DATABASE_ID || "b92da425-c115-49c9-905c-c6ff09744614"; // D1 provefirst-desk (unified, since 2026-11-22)
 const testPepper = "TF9URVNUX09OTFlfQUFBQUFBQUFBQUFBQUFBQUFBQUE";
 
 const metadata = {
   main_module: "worker.js",
   compatibility_date: "2026-11-06",
-  compatibility_flags: [],
+  compatibility_flags: ["nodejs_compat"],
   usage_model: "standard",
   logpush: false,
   keep_bindings: ["secret_text", "secret_key"],
@@ -101,7 +102,9 @@ assert.equal(workerText.includes("LOCAL_SMOKE_TEST_ONLY"), false);
 assert.equal(workerText.includes('id=\\"root\\"') || workerText.includes('id="root"'), true);
 const importSpecifiers = [
   ...workerText.matchAll(/(?:^|\n)\s*import\s[\s\S]*?\sfrom\s*["']([^"']+)["']/g),
-].map((match) => match[1]);
+].map((match) => match[1])
+  // Node built-ins are provided by the runtime under the nodejs_compat flag (LeadFlow MCP uses node:crypto).
+  .filter((specifier) => !(specifier.startsWith("node:") && metadata.compatibility_flags.includes("nodejs_compat")));
 assert.deepEqual(
   importSpecifiers,
   [],
@@ -225,6 +228,7 @@ await writeFile(
       name: "pulse-crm-package-test",
       main: "./deploy/cloudflare-upload/worker.js",
       compatibility_date: "2026-11-06",
+      compatibility_flags: ["nodejs_compat"],
       upload_source_maps: false,
       workers_dev: false,
       preview_urls: false,
