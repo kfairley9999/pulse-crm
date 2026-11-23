@@ -2,7 +2,7 @@
 
 Upload this directory through the sanctioned Cloudflare connector. Do not deploy with Wrangler, do not log in with the CLI, and do not call the Workers Assets upload session. That session returns a JWT that must be sent as `Authorization`, and `cloudflare.request` cannot set that header.
 
-The package is one Worker module. `worker.js` already contains the sign-in shell and the exact hashed `/assets/` allowlist (10 files). No separate asset parts are required.
+The package is one Worker module. `worker.js` already contains the sign-in shell and the exact hashed `/assets/` allowlist (12 files). No separate asset parts are required.
 
 ## Before the upload
 
@@ -46,4 +46,4 @@ Do not set `contentType` on the connector request. Do not add an `Authorization`
 
 Read the settings and secret names again. The D1 id and plain-text vars must be unchanged, and every secret name from step 4 must still be present. This upload does not create `AUTH_PEPPER` or `SETUP_TOKEN`. Until the provider stores `AUTH_PEPPER`, the Worker correctly returns 503 and does not serve the application. The user generates those secrets outside this package; do not invent them.
 
-SHA-256: worker.js `8a0e351c90cb3ef16ddb0ce78d7a90cac125a690643d512f5dd483b8410feec0`, metadata.json `abbb8b9883183b1f4a9e3efc8ef65b8bbd36bdb4c8552e9db3e2092cca95be85`. Uncompressed worker `2859450` bytes (gzip `898952`). The Free Worker size limit is 64 MiB uncompressed.
+SHA-256: worker.js `715a515e4d051d4aab40d3125ae6d21cc511941646dc8a1afe97ac8e0013ba8f`, metadata.json `abbb8b9883183b1f4a9e3efc8ef65b8bbd36bdb4c8552e9db3e2092cca95be85`. Uncompressed worker `3703068` bytes (gzip `1116166`). The Free Worker size limit is 64 MiB uncompressed.

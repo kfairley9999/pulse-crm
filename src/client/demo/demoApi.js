@@ -7,22 +7,28 @@ import { handleCrm } from "../../crm.js";
 import { DomainError } from "../../shared.js";
 import { D1Shim } from "./d1Shim.js";
 import { seedStatements } from "./seed.js";
+import { seed3dStatements } from "./seed3d.js";
 
 const schema = `${initialSchema}\n${deskSchema}`;
 
 export const DEMO_USER = { id: "demo", email: "demo@pulse.example", name: "Demo visitor" };
 
 let ready;
+let ready3d;
 
-export async function createDemoDatabase(SQL) {
+export async function createDemoDatabase(SQL, seeder = seedStatements) {
   const db = new D1Shim(new SQL.Database());
   await db.exec(schema);
-  await db.batch(seedStatements(db));
+  await db.batch(seeder(db));
   return db;
 }
 
-function database() {
-  if (!ready) ready = initSqlJs().then(createDemoDatabase);
+function database(use3d = false) {
+  if (use3d) {
+    if (!ready3d) ready3d = initSqlJs().then((SQL) => createDemoDatabase(SQL, seed3dStatements));
+    return ready3d;
+  }
+  if (!ready) ready = initSqlJs().then((SQL) => createDemoDatabase(SQL, seedStatements));
   return ready;
 }
 
@@ -51,5 +57,9 @@ export async function demoRequest(db, path, options = {}) {
 }
 
 export async function demoApi(path, options) {
-  return demoRequest(await database(), path, options);
+  return demoRequest(await database(false), path, options);
+}
+
+export async function demoApi3d(path, options) {
+  return demoRequest(await database(true), path, options);
 }

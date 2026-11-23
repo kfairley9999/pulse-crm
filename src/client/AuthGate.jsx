@@ -254,6 +254,13 @@ export default function AuthGate({ children }) {
           </span>
           <span aria-hidden="true">→</span>
         </a>
+        <a className="auth-demo-link" href="/demo-3d">
+          <span>
+            <strong>Explore the 3D Service Town</strong>
+            Interactive 3D pipeline view with fictional pool, turf &amp; insurance demo data.
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
       </section>
     </main>
   );

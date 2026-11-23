@@ -16,13 +16,14 @@ export async function downloadText(filename, text) {
   URL.revokeObjectURL(url);
 }
 
-/** The public demo lives at /demo and never talks to the real API. */
-export const isDemo = () => typeof window !== 'undefined' && window.location.pathname === '/demo';
+/** Public demos live at /demo and /demo-3d and never talk to the real API. */
+export const isDemo3d = () => typeof window !== 'undefined' && window.location.pathname === '/demo-3d';
+export const isDemo = () => typeof window !== 'undefined' && (window.location.pathname === '/demo' || window.location.pathname === '/demo-3d');
 
 export async function api(path, options = {}) {
   if (isDemo()) {
-    const { demoApi } = await import('./demo/demoApi.js');
-    const { status, body } = await demoApi(path, options);
+    const { demoApi, demoApi3d } = await import('./demo/demoApi.js');
+    const { status, body } = await (isDemo3d() ? demoApi3d(path, options) : demoApi(path, options));
     if (status >= 400) throw new ApiError(body.error || `Request failed (${status}).`, status, body.fields);
     return body;
   }

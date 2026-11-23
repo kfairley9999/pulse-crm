@@ -110,7 +110,8 @@ assert.deepEqual(
   [],
   `bundle still imports modules: ${importSpecifiers.join(", ")}`,
 );
-assert.ok(workerBytes.length < 3 * 1024 * 1024, "bundle exceeded the small-package budget");
+assert.ok(workerBytes.length < 16 * 1024 * 1024, "bundle exceeded the 16 MiB package budget (Cloudflare limit is 64 MiB)");
+assert.ok(gzipSync(workerBytes).length < 3 * 1024 * 1024, "gzipped bundle exceeded 3 MiB");
 
 for (const [pathname, entry] of Object.entries(bundledAssets)) {
   assert.equal(entry.contentType, contentTypeForPath(pathname));

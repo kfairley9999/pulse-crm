@@ -70,6 +70,7 @@ import {
   guardedWrite,
 } from "./pipeline.js";
 import { handleReindex, handleSessionSearch, searchStatus, syncSearchIndex } from "./search.js";
+import { buildSceneData } from "./scene.js";
 
 const expectBody = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body))
@@ -259,6 +260,7 @@ export async function handleCrm(request, env, { method, path, body, url, actor }
   if (method === "POST" && path === "/api/export/preview")
     return json(assertBackupPreview(body?.backup || body));
   if (method === "GET" && path === "/api/reports") return json(await buildReport(db));
+  if (method === "GET" && path === "/api/scene") return json(await buildSceneData(db));
   if (method === "GET" && path === "/api/views") return json({ views: (await loadWorkspace(db)).views });
   if (method === "POST" && path === "/api/views") return json({ view: await addView(db, body) }, 201);
   if (method === "DELETE" && path.startsWith("/api/views/")) {

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import initSqlJs from "sql.js/dist/sql-asm.js";
 import { D1Shim } from "../src/client/demo/d1Shim.js";
 import { seedStatements, shiftFor } from "../src/client/demo/seed.js";
+import { seed3dStatements } from "../src/client/demo/seed3d.js";
 import { handleCrm } from "../src/crm.js";
 
 async function demoDb() {
@@ -43,4 +44,25 @@ test("demo writes go through the same validation", async () => {
 test("sample dates move with today", () => {
   assert.equal(shiftFor(new Date("2026-11-06T09:00:00Z")), 0);
   assert.equal(shiftFor(new Date("2026-11-10T23:00:00Z")), 4);
+});
+
+test("3D demo database seeds fictional Provefirst Desk leads for GET /api/scene", async () => {
+  const SQL = await initSqlJs();
+  const db = new D1Shim(new SQL.Database());
+  await db.exec(readFileSync(new URL("../migrations/0001_initial.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../migrations/0002_provefirst_desk.sql", import.meta.url), "utf8"));
+  await db.batch(seed3dStatements(db));
+
+  const contacts = await call(db, "GET", "/api/contacts");
+  assert.equal(contacts.status, 200);
+  assert.ok(contacts.body.contacts.every((c) => !c.email || c.email.endsWith(".example")));
+
+  const scene = await call(db, "GET", "/api/scene");
+  assert.equal(scene.status, 200);
+  assert.equal(scene.body.deals.length, 13);
+  assert.equal(scene.body.stages.length, 6);
+  assert.ok(scene.body.summary.dueNow >= 4);
+  assert.equal(scene.body.summary.wonCount, 3);
+  assert.equal(scene.body.summary.winRate, 75);
+  assert.ok(scene.body.deals.some((d) => d.followUpDue && d.recentInteractions.length > 0));
 });

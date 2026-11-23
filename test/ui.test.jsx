@@ -11,6 +11,7 @@ import { SearchView } from '../src/client/pages/Search.jsx';
 import Pipeline, { openPipelineValue, weightedOpenValue } from '../src/client/pages/Pipeline.jsx';
 import Tasks from '../src/client/pages/Tasks.jsx';
 import Calendar from '../src/client/pages/Calendar.jsx';
+import { World3DView } from '../src/client/pages/World3D.jsx';
 
 const contacts = [{ id: 'c1', name: 'Ava Martinez', first_name: 'Ava', last_name: 'Martinez', company: 'Northstar', tags: ['sample'] }];
 
@@ -136,4 +137,73 @@ test('no contacts creates a genuine prerequisite for opportunities', () => {
   const markup = renderToStaticMarkup(<OpportunityForm contacts={[]} onClose={() => {}} onSaved={() => {}} />);
   assert.match(markup, /A contact comes first/);
   assert.match(markup, /Every opportunity is linked to a contact/);
+});
+
+test('3D world HUD renders summary metrics, stage pills, and 2D WebGL fallback', () => {
+  const sampleScene = {
+    summary: {
+      totalDeals: 2,
+      openDealsCount: 1,
+      openPipelineValue: 28000,
+      weightedPipelineValue: 16800,
+      wonValue: 15000,
+      lostValue: 0,
+      wonCount: 1,
+      lostCount: 0,
+      winRate: 100,
+      dueToday: 1,
+      overdue: 0,
+      dueNow: 1,
+      dealsWithDueFollowUp: 1,
+      today: '2026-11-22',
+    },
+    stages: [
+      { stage: 'New Lead', count: 0, value: 0, dueCount: 0 },
+      { stage: 'Contacted', count: 0, value: 0, dueCount: 0 },
+      { stage: 'Qualified', count: 0, value: 0, dueCount: 0 },
+      { stage: 'Proposal', count: 1, value: 28000, dueCount: 1 },
+      { stage: 'Won', count: 1, value: 15000, dueCount: 0 },
+      { stage: 'Lost', count: 0, value: 0, dueCount: 0 },
+    ],
+    deals: [
+      {
+        id: 'd-pool',
+        title: 'Backyard saltwater pool build',
+        stage: 'Proposal',
+        value: 28000,
+        source: 'website',
+        urgency: 'high',
+        kind: 'pool',
+        followUpDue: true,
+        contact: { id: 'c1', name: 'Marcus Rivera', city: 'Pasadena' },
+        nextFollowUp: { id: 't1', reason: 'Call Marcus', dueDate: '2026-11-22', priority: 'High', isDueToday: true, isOverdue: false, isDue: true },
+        recentInteractions: [],
+      },
+      {
+        id: 'd-won',
+        title: 'Agency ACORD 25 pack',
+        stage: 'Won',
+        value: 15000,
+        source: 'referral',
+        urgency: 'normal',
+        kind: 'office',
+        followUpDue: false,
+        contact: { id: 'c2', name: 'Rachel Kim', city: 'Long Beach' },
+        nextFollowUp: null,
+        recentInteractions: [],
+      },
+    ],
+  };
+
+  const mode3d = renderToStaticMarkup(<World3DView standaloneDemo data={sampleScene} />);
+  assert.match(mode3d, /Provefirst Desk/);
+  assert.match(mode3d, /Fictional Demo/);
+  assert.match(mode3d, /\$28K/);
+  assert.match(mode3d, /100%/);
+  assert.match(mode3d, /Follow-ups due \(1\)/);
+
+  const fallback = renderToStaticMarkup(<World3DView force2D data={sampleScene} />);
+  assert.match(fallback, /interactive 2D stage list/);
+  assert.match(fallback, /Backyard saltwater pool build/);
+  assert.match(fallback, /Agency ACORD 25 pack/);
 });

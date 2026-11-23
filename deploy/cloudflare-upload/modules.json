@@ -22,9 +22,9 @@
       "name": "worker.js",
       "filename": "worker.js",
       "content_type": "application/javascript+module",
-      "bytes": 2859450,
-      "sha256": "8a0e351c90cb3ef16ddb0ce78d7a90cac125a690643d512f5dd483b8410feec0",
-      "gzip_bytes": 898952
+      "bytes": 3703068,
+      "sha256": "715a515e4d051d4aab40d3125ae6d21cc511941646dc8a1afe97ac8e0013ba8f",
+      "gzip_bytes": 1116166
     }
   ]
 }
