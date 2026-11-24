@@ -1,6 +1,6 @@
 # Pulse CRM
 
-[![Tests](https://github.com/kfairy9999/pulse-crm/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kfairy9999/pulse-crm/actions/workflows/test.yml)
+[![Tests](https://github.com/kfairley9999/pulse-crm/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kfairley9999/pulse-crm/actions/workflows/test.yml)
 
 Pulse CRM is an independent, single-owner workspace for contacts, a sales pipeline, follow-ups, and appointments. It exists so one person can keep that work in one private place without a paid multi-user CRM subscription and without connecting email, calendars, or other accounts.
 
