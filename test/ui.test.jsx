@@ -87,10 +87,13 @@ test('the first deal renders on the pipeline and stays visible after a stage cha
 });
 
 test('tasks and schedule screens render saved records', () => {
+  // The month grid opens on the current month, so the appointment must be today, not a fixed date.
+  const todayNoon = new Date();
+  todayNoon.setHours(12, 0, 0, 0);
   const tasks = renderToStaticMarkup(<Tasks openForm={() => {}} notify={() => {}} initialData={{ today: '2026-11-07', counts: { open: 1, highPriority: 1, completed: 0 }, tasks: [{ id: 't1', title: 'CRM verification — temporary task', status: 'Open', priority: 'High', due_date: '2026-12-01', contact_name: 'CRM verification — temporary', notes: 'Temporary acceptance-test task' }] }} />);
   assert.match(tasks, /CRM verification — temporary task/);
   assert.match(tasks, /High/);
-  const schedule = renderToStaticMarkup(<Calendar openForm={() => {}} notify={() => {}} navigate={() => {}} initialData={{ appointments: [{ id: 'a1', title: 'CRM verification — temporary appointment', starts_at: '2026-11-15T15:00:00.000Z', duration_minutes: 30, contact_name: 'CRM verification — temporary', location: 'Local only', notes: 'Temporary acceptance-test appointment' }] }} />);
+  const schedule = renderToStaticMarkup(<Calendar openForm={() => {}} notify={() => {}} navigate={() => {}} initialData={{ appointments: [{ id: 'a1', title: 'CRM verification — temporary appointment', starts_at: todayNoon.toISOString(), duration_minutes: 30, contact_name: 'CRM verification — temporary', location: 'Local only', notes: 'Temporary acceptance-test appointment' }] }} />);
   assert.match(schedule, /CRM verification — temporary appointment/);
   assert.match(schedule, /Local schedule only/);
 });
