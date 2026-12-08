@@ -1,6 +1,7 @@
 # Pulse CRM
 
 [![Tests](https://github.com/kfairley9999/pulse-crm/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/kfairley9999/pulse-crm/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Pulse CRM is an independent, single-owner workspace for contacts, a sales pipeline, follow-ups, and appointments. It exists so one person can keep that work in one private place without a paid multi-user CRM subscription and without connecting email, calendars, or other accounts.
 
@@ -301,3 +302,7 @@ This repository was developed with AI coding assistance in Cursor. Commits list 
 ## Source map
 
 `src/client/` React UI · `src/search.js` keyword search, Qdrant, and Gemini embeddings · `test/workers/` workerd coverage · `dist/` generated assets, not committed · `deploy/cloudflare-upload/` the multipart upload package · `wrangler.jsonc` local assets binding · `wrangler.bundle.jsonc` the no-assets package config · `wrangler.test.jsonc` tests only.
+
+## License
+
+[MIT](LICENSE) © 2026 Kevin Fairley
